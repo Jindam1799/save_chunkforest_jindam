@@ -36,15 +36,10 @@
     await loadFonts();
     DT.setLoading(75, '게임 엔진 시작…');
     DT.setupTouch();
-    // 세로로 돌리면 자동 일시정지
-    const portrait = window.matchMedia('(orientation: portrait)');
-    const onOrient = () => {
-      if (!document.body.classList.contains('touch-on') || !portrait.matches || !DT.game) return;
-      const g = DT.game.scene.getScene('Game');
-      if (g && g.sys.isActive() && g.started && !g.isPaused && !g.cleared && !g.dead) g.togglePause();
-    };
-    if (portrait.addEventListener) portrait.addEventListener('change', onOrient); else if (portrait.addListener) portrait.addListener(onOrient);
-    window.addEventListener('resize', () => { if (DT.game && DT.game.scale) DT.game.scale.refresh(); });
+    // 화면을 돌리면 게임 크기를 다시 맞춤 (아이폰은 돌린 직후 크기가 늦게 정해져서 한 번 더)
+    const refit = () => { if (DT.game && DT.game.scale) DT.game.scale.refresh(); };
+    window.addEventListener('resize', () => { refit(); setTimeout(refit, 300); });
+    window.addEventListener('orientationchange', () => setTimeout(refit, 400));
 
     const Z = DT.Z;
     DT.game = new Phaser.Game({

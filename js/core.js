@@ -3,7 +3,7 @@
   'use strict';
   const DT = (window.DT = window.DT || {});
 
-  DT.VERSION = '0.8.1';
+  DT.VERSION = '0.8.2';
   DT.W = 320;   // 논리 해상도 (16px 타일 20 x 15)
   DT.H = 240;
   DT.TILE = 16;
@@ -11,7 +11,7 @@
   // 화면 크기에 맞춰 내부 배율 결정 → 도트는 선명하게, 한글/한자는 고해상도로
   DT.computeZoom = function () {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    const fit = Math.min(window.innerWidth / DT.W, window.innerHeight / DT.H) * dpr;
+    const fit = Math.min(Math.max(window.innerWidth, window.innerHeight) / DT.W, Math.min(window.innerWidth, window.innerHeight) / DT.H) * dpr; // 세로로 열어도 가로로 돌렸을 때 선명하게
     return Math.max(2, Math.min(6, Math.ceil(fit)));
   };
   DT.Z = DT.computeZoom();
@@ -216,15 +216,14 @@
     return a;
   };
 
-  // 모바일: 전체화면 + 가로 고정 시도 (지원하지 않는 브라우저는 조용히 무시)
-  DT.tryLandscape = function () {
+  // 모바일: 전체화면 시도. 방향은 고정하지 않음: 세로·가로 모두 바로 플레이 (지원하지 않는 브라우저는 조용히 무시)
+  DT.tryFullscreen = function () {
     if (!document.body.classList.contains('touch-on')) return;
     try {
       const el = document.documentElement;
       const req = el.requestFullscreen || el.webkitRequestFullscreen;
       const p = req && !document.fullscreenElement ? req.call(el) : null;
-      const lock = () => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); };
-      if (p && p.then) p.then(lock).catch(() => {}); else lock();
+      if (p && p.catch) p.catch(() => {});
     } catch (e) { /* 무시 */ }
   };
 

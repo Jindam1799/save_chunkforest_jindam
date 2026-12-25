@@ -85,7 +85,7 @@
       if (this.starting) return;
       this.starting = true;
       DT.Audio.unlock();
-      DT.tryLandscape();
+      DT.tryFullscreen();
       DT.Audio.sfx('start');
       this.cameras.main.flash(150, 255, 255, 255);
       this.time.delayedCall(350, () => {

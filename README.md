@@ -1,4 +1,4 @@
-# 덩이의 숲 구하기: 사라진 말의 조각 (v0.8.1)
+# 덩이의 숲 구하기: 사라진 말의 조각 (v0.8.2)
 
 © 2026 진담중국어 (Jindam Chinese). All rights reserved.
 
@@ -26,7 +26,7 @@ https://jindam1799.github.io/save_chunkforest_jindam/
 - **지형**: 뒤 스테이지로 갈수록 계단, 점프 구간(작은 발판), 오르막·내리막 경사로가 섞여 나옵니다. 경사로를 내려갈 때는 미끄러집니다(가만히 있어도 미끄러지고, 내리막 쪽으로 달리면 빨라짐). 봉인 구체와 퐁이의 물결도 경사로를 따라 내려갑니다.
 
 ## 조작
-| PC | 모바일 (가로 전용) | 동작 |
+| PC | 모바일 (세로·가로 모두) | 동작 |
 |---|---|---|
 | ← → | ◀ ▶ | 이동 / 구체에 붙어서 밀기 |
 | Space | 점프 | 점프 (구체 위에 올라설 수 있음) |
@@ -39,7 +39,7 @@ https://jindam1799.github.io/save_chunkforest_jindam/
 
 ## 파일 구조
 ```
-index.html                 로딩·오류 화면, 터치 버튼, 회전 안내, 스크립트 로더
+index.html                 로딩·오류 화면, 터치 버튼, 스크립트 로더
 data/words.js              HSK 3.0 짝꿍어휘 6,712개 — tools/build-words.cjs <덩어리 숲 저장소 폴더> 가 생성 (병음 고침표 tools/pinyin-fix.json)
 js/words.js                급수 고르기, 스테이지에 단어 나눠 주기, 모은 기록
 js/deongi-px.js            도트 덩이 (진담 게임 공용)
