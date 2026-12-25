@@ -40,6 +40,12 @@
       this.heroSpr = this.add.sprite(64, 160, 'hero_' + hero.id, 0).setScale(3.4);
       this.heroSpr.play(hero.id + '_idle');
       this.tweens.add({ targets: this.heroSpr, y: 156, yoyo: true, repeat: -1, duration: 420, ease: 'Sine.easeInOut' });
+      // 다른 친구를 골랐으면 덩이가 등불 풍선을 타고 함께 감
+      if (hero.id !== 'tuk') {
+        this.dg = this.add.image(122, 104, 'dg_balloon0').setScale(1.6);
+        this.tweens.add({ targets: this.dg, y: 96, yoyo: true, repeat: -1, duration: 1300, ease: 'Sine.easeInOut' });
+        this.time.addEvent({ delay: 260, loop: true, callback: () => { this.dgF = this.dgTalk && this.typing ? !this.dgF : false; this.dg.setTexture('dg_balloon' + (this.dgF ? 1 : 0)); } });
+      }
       if (st.boss) {
         this.bossSpr = this.add.sprite(248, 176, st.boss.kind, 0).setOrigin(0.5, 1).setScale(4.2).setTint(st.boss.tint).setFlipX(true);
         this.bossSpr.play(st.boss.kind + '_walk');
@@ -72,9 +78,10 @@
       const L = this.stage.story;
       if (this.idx >= L.length) { this.finish(); return; }
       const [who, text] = L[this.idx];
-      const isHero = who === 'H', isBoss = who === 'B';
-      this.nameTag.setText(isHero ? this.hero.name : isBoss ? this.stage.boss.name : '이야기');
-      this.nameTag.setColor(isHero ? this.hero.color : isBoss ? '#ef7d57' : '#73eff7');
+      const isDg = who === 'D' && this.hero.id !== 'tuk', isHero = who === 'H' || (who === 'D' && !isDg), isBoss = who === 'B';
+      if (this.dg) { this.dg.setAlpha(isBoss ? 0.6 : 1); this.dgTalk = isDg; }
+      this.nameTag.setText(isHero ? this.hero.name : isDg ? '덩이' : isBoss ? this.stage.boss.name : '이야기');
+      this.nameTag.setColor(isHero ? this.hero.color : isDg ? '#ff9d8a' : isBoss ? '#ef7d57' : '#73eff7');
       this.heroSpr.setAlpha(isBoss ? 0.55 : 1);
       if (isHero) { this.heroSpr.play(this.hero.id + '_win'); this.time.delayedCall(600, () => this.heroSpr.play(this.hero.id + '_idle')); }
       if (this.bossSpr) {

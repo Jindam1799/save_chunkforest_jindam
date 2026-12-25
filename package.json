@@ -2,7 +2,7 @@
   "name": "dentree-forest",
   "version": "0.3.0",
   "private": true,
-  "description": "덩어리 숲: 사라진 말의 조각 — Phaser 3 중국어 교육 아케이드 게임",
+  "description": "덩이의 숲 구하기: 사라진 말의 조각 — Phaser 3 중국어 교육 아케이드 게임",
   "type": "module",
   "scripts": {
     "serve": "python3 -m http.server 8000",

@@ -3,7 +3,7 @@
   'use strict';
   const DT = (window.DT = window.DT || {});
 
-  DT.VERSION = '0.7.5';
+  DT.VERSION = '0.8.0';
   DT.W = 320;   // 논리 해상도 (16px 타일 20 x 15)
   DT.H = 240;
   DT.TILE = 16;
@@ -80,11 +80,11 @@
   };
 
   DT.HEROES = [
-    { id: 'tuk', name: '툭이', title: '새싹 정령', shot: 'arc', orb: 'roll', desc: '포물선을 그리는 씨앗탄\n무엇이든 고르게 잘해요', color: '#a7f070',
+    { id: 'tuk', name: '덩이', title: '콧수염 난 씨앗', shot: 'arc', orb: 'roll', desc: '포물선을 그리는 씨앗탄\n무엇이든 고르게 잘해요', color: '#ff9d8a',
       mods: {} },
-    { id: 'pong', name: '퐁이', title: '물방울 정령', shot: 'line', orb: 'wave', desc: '일직선으로 쏘는 물방울탄\n빠르게 쏘고 빠르게 달려요', color: '#73eff7',
+    { id: 'pong', name: '퐁이', title: '리강의 물방울 친구', shot: 'line', orb: 'wave', desc: '일직선으로 쏘는 물방울탄\n빠르게 쏘고 빠르게 달려요', color: '#73eff7',
       mods: { fireInterval: 0.72, move: 1.14, seedVx: 0.86 } },
-    { id: 'doto', name: '도토', title: '도토리 정령', shot: 'roll', orb: 'blast', desc: '바닥을 굴러가는 도토리탄\n한 방이 세고 튼튼해요', color: '#ffcd75',
+    { id: 'doto', name: '도토', title: '황산의 도토리 친구', shot: 'roll', orb: 'blast', desc: '바닥을 굴러가는 도토리탄\n한 방이 세고 튼튼해요', color: '#ffcd75',
       mods: { dmg: 1, fireInterval: 1.25, move: 0.9, maxHp: 1, seedVx: 1.08 } }
   ];
 
@@ -110,7 +110,7 @@
     { id: 'time',   name: '느긋한 시계', desc: 'TIME +5초 (몬스터가 늦게 화나요)', max: 4, icon: 'spark', apply: (s) => { s.timeBonus += 5000; } },
     { id: 'luck',   name: '네잎클로버', desc: '구체로 물리치면 가끔 하트가 나와요', max: 3, icon: 'heart', apply: (s) => { s.luck += 0.06; } },
     { id: 'frag',   name: '오래 남는 조각', desc: '조각이 사라지는 시간 +2초', max: 3, icon: 'token', apply: (s) => { s.fragLife += 2000; } },
-    { id: 'climb',  name: '가시 늦추기', desc: '진담 점프의 가시가 6% 느리게 올라와요', max: 4, icon: 'leaf', apply: (s) => { s.hazardSlow *= 0.94; } },
+    { id: 'climb',  name: '가시 늦추기', desc: '덩이 점프의 가시가 6% 느리게 올라와요', max: 4, icon: 'leaf', apply: (s) => { s.hazardSlow *= 0.94; } },
     { id: 'combo',  name: '연쇄 박수',   desc: '연쇄 점수 +20%',            max: 5, icon: 'star',   apply: (s) => { s.comboMul += 0.2; } },
     { id: 'heal',   name: '꿀물 한 잔',  desc: '체력을 모두 회복',          max: 99, icon: 'heart', apply: (s, run) => { run.hp = s.maxHp; },
       when: (run) => run.hp < run.stats.maxHp },
@@ -181,14 +181,14 @@
   };
 
   DT.FONT = {
-    ko: '"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif',
-    zh: '"ZCOOL KuaiLe","Noto Sans SC","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif',
+    ko: '"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif',
+    zh: '"Noto Sans SC","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif',
     py: '"Trebuchet MS","Segoe UI","Helvetica Neue",Arial,sans-serif'
   };
 
   DT.C = {
-    ink: 0x1a1c2c, navy: 0x29366f, teal: 0x257179, green: 0x38b764, lime: 0xa7f070,
-    yellow: 0xffcd75, orange: 0xef7d57, red: 0xb13e53, cyan: 0x73eff7, white: 0xf4f4f4,
+    ink: 0x3a2418, navy: 0x0b4da2, teal: 0xf2c14e, green: 0x38b764, lime: 0xa7f070,
+    yellow: 0xffcd75, orange: 0xef7d57, red: 0xb13e53, cyan: 0xf2c14e, white: 0xf4f4f4,
     grey: 0x94b0c2, slate: 0x566c86, dark: 0x333c57
   };
 
@@ -250,10 +250,11 @@
       fontFamily: DT.FONT[opt.font || 'ko'],
       fontSize: (opt.size || 10) + 'px',
       color: opt.color || '#f4f4f4',
+      fontStyle: opt.font === 'zh' ? '700' : '',
       align: opt.align || 'center'
     };
     if (opt.stroke !== null) {
-      style.stroke = opt.stroke || '#1a1c2c';
+      style.stroke = opt.stroke || '#3a2418';
       style.strokeThickness = opt.strokeThickness === undefined ? 2 : opt.strokeThickness;
     }
     if (opt.wrap) style.wordWrap = { width: opt.wrap, useAdvancedWrap: true };
@@ -317,19 +318,19 @@
     const pool = ids.map(id => D.vocabById[id]).filter(Boolean);
     const words = new Set(D.vocab.map(v => v.hanzi));
     const v = D.vocabById[stage.chunks[Math.floor(Math.random() * stage.chunks.length)]];
-    const reveal = { hanzi: v.hanzi, pinyin: v.pinyin, meaning: v.meaning };
+    const reveal = v;
     const uniq = (a) => Array.from(new Set(a));
     let type = ['pair', 'blank', 'listen'][Math.floor(Math.random() * 3)];
-    const first = v.hanzi[0], rest = v.hanzi.slice(1);
+    const first = v.chars[0].h, rest = v.chars[1].h;
     if (type === 'pair') {
-      const d = DT.shuffle(uniq(pool.map(x => x.hanzi.slice(1)).filter(x => x !== rest && !words.has(first + x)))).slice(0, 3);
-      if (d.length === 3) return { id: 'auto', type, prompt: first + ' + ？', promptKo: '‘' + first + '(' + v.chars[0].p + ')’와 짝이 되는 말을 고르세요.',
+      const d = DT.shuffle(uniq(pool.filter(x => x.meaning !== v.meaning).map(x => x.chars[1].h).filter(x => x !== rest && !words.has(first + x)))).slice(0, 3);
+      if (d.length === 3) return { id: 'auto', type, prompt: first + ' + ？', promptKo: '‘' + v.meaning + '’가 되게 짝꿍을 고르세요.',
         options: [rest].concat(d), answer: rest, hint: v.hanzi + ' ' + v.pinyin + ' = ' + v.meaning, reveal };
       type = 'listen';
     }
     if (type === 'blank') {
-      const d = DT.shuffle(uniq(pool.map(x => x.hanzi[0]).filter(x => x !== first && !words.has(x + rest)))).slice(0, 3);
-      if (d.length === 3) return { id: 'auto', type, prompt: '＿ + ' + rest, promptKo: '‘' + rest + '’ 앞에 올 말을 고르세요. (' + v.meaning + ')',
+      const d = DT.shuffle(uniq(pool.filter(x => x.meaning !== v.meaning).map(x => x.chars[0].h).filter(x => x !== first && !words.has(x + rest)))).slice(0, 3);
+      if (d.length === 3) return { id: 'auto', type, prompt: '＿ + ' + rest, promptKo: '‘' + v.meaning + '’가 되게 앞에 올 말을 고르세요.',
         options: [first].concat(d), answer: first, hint: v.hanzi + ' ' + v.pinyin + ' = ' + v.meaning, reveal };
     }
     const d = DT.shuffle(pool.filter(x => x.id !== v.id).map(x => x.hanzi)).slice(0, 3);

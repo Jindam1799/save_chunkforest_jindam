@@ -5,15 +5,15 @@
   const DT = window.DT;
 
   const LINES = [
-    '옛날 옛적, 말이 ‘덩어리’로 열리는 신기한 숲이 있었어요.\n말의 나무에는 喝水, 吃饭 같은 말 덩어리가 주렁주렁!',
+    '말이 덩어리로 열리는 숲이 있었어요.\n말의 나무에는 喝水, 吃饭 같은 짝꿍어휘가 주렁주렁!',
     '숲의 친구들은 덩어리 말을 주고받으며\n사이좋게 이야기했지요.',
-    '그런데 어느 날 밤, 땅속 깊은 곳에서\n거대 혼동버섯이 깨어났어요!',
-    '혼란의 포자가 퍼지자 덩어리들은 산산조각!\n몬스터들이 조각을 몽땅 가져가 버렸어요.',
-    '그때, 말의 나무가 마지막 힘으로 씨앗 세 알을 떨어뜨렸어요.\n새싹 툭이, 물방울 퐁이, 도토리 도토가 태어났어요!',
-    '새싹 정령 툭이는 말의 나무 가지 끝, 가장 여린 새싹에서 깨어났어요.\n포물선 씨앗탄을 던지고, 무엇이든 고르게 잘해요!',
-    '물방울 정령 퐁이는 리강의 맑은 물방울에서 깨어났어요.\n누구보다 빠르게 달리며 물방울탄을 일직선으로 쏘아요!',
-    '도토리 정령 도토는 황산 소나무의 도토리에서 깨어났어요.\n도토리 구체를 뻥 날려 펑! 터뜨리면 주변 몬스터까지 한꺼번에!',
-    '세 정령은 힘을 모아 길을 떠났어요.\n“봉인하고 차서 날려 버리자! 말의 조각을 모두 되찾자!”'
+    '그런데 어느 날 밤, 산꼭대기에서 낯선 등불이 깜빡이자\n거대 혼동버섯이 깨어났어요!',
+    '짝꿍들은 산산조각! 몬스터들이 조각을 가져가 버렸고\n숲은 아무 말 없이 조용해졌어요.',
+    '그때 먼 하늘에서 등불 풍선이 둥실둥실…\n호랑이 모자를 쓴 콧수염 씨앗, 덩이였어요!',
+    '덩이는 사람들이 말을 배울 때마다 쑥쑥 자라는 씨앗이에요.\n“말이 없으면 나도 자랄 수 없어. 내가 찾아올게!”',
+    '리강에서 만난 물방울 퐁이가 따라나섰어요.\n누구보다 빠르게 달리며 물방울탄을 일직선으로 쏘아요!',
+    '황산에서 굴러온 도토리 도토도 함께해요.\n구체를 뻥 차면 펑! 주변 몬스터까지 한꺼번에!',
+    '“조각을 짝꿍끼리 이어서 숲에 돌려주자!”\n덩이와 친구들의 여행이 시작됐어요.'
   ];
 
   class IntroScene extends Phaser.Scene {
@@ -44,7 +44,7 @@
     chunk(x, y, label) {
       const c = this.add.container(x, y);
       c.add(this.add.image(0, 0, 'chunkTok'));
-      c.add(DT.text(this, 0, 1, label, { font: 'zh', size: 9, color: '#1a1c2c', stroke: null }));
+      c.add(DT.text(this, 0, 1, label, { font: 'zh', size: 9, color: '#3a2418', stroke: null }));
       return this.add2(c);
     }
 
@@ -127,6 +127,8 @@
     shot2() {
       this.add2(this.add.image(0, 0, 'bg_night').setOrigin(0));
       this.add2(this.add.image(160, 194, 'tree').setOrigin(0.5, 1).setTint(0x6a6a9a).setAlpha(0.6));
+      const lamp = this.add2(this.add.sprite(270, 60, 'lantern', 0).setScale(1.6).setAlpha(0));
+      this.tweens.add({ targets: lamp, alpha: 0.9, yoyo: true, repeat: -1, duration: 500 });
       const boss = this.add2(this.add.sprite(160, 270, 'mush', 0).setScale(5).setOrigin(0.5, 1).setTint(0xc9a0ff));
       this.time.delayedCall(400, () => { DT.Audio.sfx('rumble'); this.cameras.main.shake(1200, 0.006); });
       this.tweens.add({ targets: boss, y: 196, delay: 400, duration: 1400, ease: 'Back.easeOut' });
@@ -151,7 +153,7 @@
           this.cameras.main.shake(120, 0.004);
           [-1, 1].forEach((d, k) => {
             const t = this.add2(this.add.image(x, 84, 'token'));
-            const l = this.add2(DT.text(this, x, 85, w[k], { font: 'zh', size: 9, color: '#1a1c2c', stroke: null }));
+            const l = this.add2(DT.text(this, x, 85, w[k], { font: 'zh', size: 9, color: '#3a2418', stroke: null }));
             this.tweens.add({ targets: [t, l], x: x + d * 22, y: 112 + Math.random() * 30, angle: d * 40, duration: 600, ease: 'Cubic.easeOut' });
             this.tweens.add({ targets: [t, l], x: -40, y: 170, delay: 1500 + i * 120, duration: 1400, ease: 'Cubic.easeIn' });
           });
@@ -163,28 +165,23 @@
         this.tweens.add({ targets: m, x: -60, delay: 1700 + i * 140, duration: 2600 });
       });
     }
-    /* ── 컷 5: 씨앗 세 알 → 주인공 탄생 ── */
+    /* ── 컷 5: 등불 풍선을 타고 온 덩이 ── */
     shot4() {
-      this.add2(this.add.image(0, 0, 'bg_forest').setOrigin(0));
-      const tree = this.add2(this.add.image(160, 194, 'tree').setOrigin(0.5, 1));
-      this.tweens.add({ targets: tree, alpha: 0.75, yoyo: true, repeat: -1, duration: 300 });
-      DT.HEROES.forEach((h, i) => {
-        const x = 110 + i * 50;
-        const seed = this.add2(this.add.image(160, 60, 'seed_' + h.id).setScale(2));
-        this.tweens.add({ targets: seed, x, y: 176, delay: 500 + i * 450, duration: 900, ease: 'Bounce.easeOut',
-          onComplete: () => {
-            seed.destroy();
-            DT.Audio.sfx('sparkle');
-            this.cameras.main.flash(120, 255, 255, 220);
-            const r = this.add2(this.add.sprite(x, 176, 'ring', 0).setTint(0xffcd75).setScale(1.4)); r.play('fx_ring');
-            const hs = this.add2(this.add.sprite(x, 176, 'hero_' + h.id, 9).setScale(2.4));
-            hs.play(h.id + '_win');
-            this.tweens.add({ targets: hs, y: 160, yoyo: true, duration: 260, ease: 'Quad.easeOut' });
-            this.add2(DT.text(this, x, 132, h.name, { font: 'ko', size: 10, color: h.color, strokeThickness: 3 }));
-          } });
+      this.add2(this.add.image(0, 0, 'bg_night').setOrigin(0));
+      this.add2(this.add.image(250, 194, 'tree').setOrigin(0.5, 1).setScale(0.9).setTint(0x8a8ab0));
+      const glow = this.add2(this.add.circle(90, -40, 46, 0xffcd75, 0.18));
+      const b = this.add2(this.add.image(90, -60, 'dg_balloon0').setScale(2));
+      this.tweens.add({ targets: [b, glow], x: 128, duration: 4200, ease: 'Sine.easeInOut' });
+      this.tweens.add({ targets: b, y: 124, duration: 4200, ease: 'Sine.easeOut' });
+      this.tweens.add({ targets: glow, y: 104, duration: 4200, ease: 'Sine.easeOut' });
+      this.tweens.add({ targets: b, angle: { from: -4, to: 4 }, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.easeInOut' });
+      this.time.addEvent({ delay: 380, loop: true, callback: () => { this.wf = !this.wf; if (b.active) b.setTexture('dg_balloon' + (this.wf ? 1 : 0)); } });
+      this.time.delayedCall(3000, () => {
+        DT.Audio.sfx('sparkle');
+        this.add2(DT.text(this, 196, 70, '你好!', { font: 'zh', size: 16, color: '#ffcd75', strokeThickness: 4 }));
       });
     }
-    /* ── 컷 6: 툭이 소개 (말의 나무) ── */
+    /* ── 컷 6: 덩이 소개 (말의 나무) ── */
     shot5() {
       this.add2(this.add.image(0, 0, 'bg_forest').setOrigin(0));
       this.add2(this.add.image(250, 194, 'tree').setOrigin(0.5, 1).setScale(0.8));
@@ -199,8 +196,8 @@
             onComplete: () => { s.destroy(); DT.Audio.sfx('hit', i + 1); target.setTintFill(0xffffff); this.time.delayedCall(60, () => target.clearTint()); } });
         });
       } });
-      this.add2(DT.text(this, 160, 76, '툭이', { font: 'ko', size: 22, color: '#a7f070', strokeThickness: 4 }));
-      this.add2(DT.text(this, 160, 100, '포물선 씨앗탄! 뭐든지 골고루!', { font: 'ko', size: 11, color: '#ffffff', strokeThickness: 3 }));
+      this.add2(DT.text(this, 160, 76, '덩이', { font: 'ko', size: 22, color: '#ff9d8a', strokeThickness: 4 }));
+      this.add2(DT.text(this, 160, 100, '포물선 씨앗탄! 콧수염은 나의 자랑!', { font: 'ko', size: 11, color: '#ffffff', strokeThickness: 3 }));
     }
     /* ── 컷 7: 퐁이 소개 (리강) ── */
     shot6() {
@@ -296,7 +293,7 @@
           this.tweens.add({ targets: [shell, mon], x: 380, angle: 720, duration: 900, ease: 'Quad.easeIn' });
         } });
       });
-      const logo = this.add2(DT.text(this, 160, 70, '덩어리 숲', { font: 'ko', size: 30, color: '#a7f070', stroke: '#1a1c2c', strokeThickness: 5 }).setAlpha(0));
+      const logo = this.add2(DT.text(this, 160, 70, '덩이의 숲 구하기', { font: 'ko', size: 28, color: '#fff8e8', stroke: '#c9362b', strokeThickness: 7 }).setAlpha(0));
       this.tweens.add({ targets: logo, alpha: 1, y: 62, delay: 2600, duration: 700, ease: 'Back.easeOut' });
     }
 

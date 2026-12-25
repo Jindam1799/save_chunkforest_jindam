@@ -6,7 +6,7 @@
   const E = '................';
 
   const PALETTE = {
-    K: '#1a1c2c', // 외곽선
+    K: '#3a2418', // 외곽선
     G: '#38b764', g: '#a7f070', D: '#257179', // 초록 계열
     W: '#f4f4f4', P: '#ff8c9a', B: '#8a4b2a', R: '#b13e53',
     M: '#b55088', m: '#7a2f6a', c: '#f2d3ab', // 혼동버섯
@@ -344,6 +344,48 @@
   };
 
   // 주인공 머리 장식 (아래쪽 정렬로 몸통 위에 붙음)
+  /* ───────── 덩이: 호랑이 모자(虎头帽)를 쓴 콧수염 씨앗 (오른쪽을 바라봄, 팔레트는 DEONGI_PAL) ───────── */
+  const DEONGI_PAL = { K: '#3a2418', R: '#dc5a4c', r: '#b23f36', y: '#f2c14e', W: '#fff8e8', w: '#dccbb0', D: '#dca267', L: '#f6cf9a', d: '#b87f48', M: '#5a3425', C: '#f59a8f', T: '#c8505a' };
+  const DG = [
+    E,
+    '..KKK.......KKK.',
+    '..KRyKKKKKKKyRK.',
+    '..KRRRRKyKRRRrK.',
+    '..KRWWRRyRRWWrK.',
+    '..KRWKRRRRRWKrK.',
+    '.KWWwWWWwWWWwWWK',
+    '..KLDDKKDDDKKDK.',
+    '..KLDDKKDDDKKDK.',
+    '..KMDCMMMDMMMCMK',
+    '..KDMMMMMMMMMMK.',
+    '..KDDDDTTTTDDDK.',
+    '...KDDDDTTDDdK..',
+    '....KKKKKKKKK...',
+    '....KdK...KdK...',
+    '....ddd...ddd...'
+  ];
+  const DG_SHUT = { 7: '..KLDDDDDDDDDDK.', 8: '..KLDKKKDDKKKDK.' };
+  const dgRun1 = rep(bobUp(DG), { 14: '...KdK.....KdK..', 15: '...ddd.....ddd..' });
+  const dgPush1 = rep(DG, { 9: '..KMDCMMMDMMMCKK', 10: '..KDMMMMMMMMMMDd', 11: '..KDDDDTTTTDDDKK', 14: '...KdK.....KdK..', 15: '...ddd.....ddd..' });
+  const dgKick = (() => {
+    const r = DG.map(l => l.slice(2) + '..'); r.shiftL = 2;
+    r[12] = '.KDDDDTTDDdKK...'; r[13] = '..KKKKKKKKKddK..'; r[14] = '..........KdddK.'; r[15] = '...........KdddK';
+    return r;
+  })();
+  const DEONGI = [
+    DG, squash(DG, 12), rep(DG, DG_SHUT), dgRun1,
+    rep(DG, { 14: '.....KdKKdK.....', 15: '.....dddddd.....' }),
+    rep(bobUp(DG), { 13: '.....KdKKdK.....', 14: '.....dddddd.....', 15: E }),
+    rep(DG, { 14: '..KdK.......KdK.', 15: '..dd.........dd.' }),
+    rep(DG, { 11: '..KDDDDDDTTTDDKd', 10: '..KDMMMMMMMMMMKK' }),
+    rep(DG, { 7: '..KLDKDDKDKDDKK.', 8: '..KLDDKKDDDKKDK.', 11: '..KDDDDDTTDDDDK.', 12: '...KDDDTDDTDdK..' }),
+    rep(bobUp(rep(DG, Object.assign({}, DG_SHUT, { 9: 'KdKMDCMMMDMMMCMK', 8: 'KdKLDKKKDDKKKDKd' }))), { 14: '...KdK.....KdK..', 15: '...ddd.....ddd..' }),
+    dgPush1, rep(dgPush1, { 14: '.....KdKKdK.....', 15: '.....dddddd.....' }),
+    dgKick,
+    rep(bobUp(rep(DG, DG_SHUT)), { 13: '.....KdKKdK.....', 14: '......dddd......', 15: E })
+  ];
+  DEONGI.forEach((f, i) => { if (f.length !== 16 || f.some(l => l.length !== 16)) throw new Error('덩이 도트 크기 ' + i + ' ' + f.map(l => l.length)); });
+
   const TOPPERS = {
     tuk: null,
     pong: ['.........Q......', '........QqQ.....', '.......QqWqQ....', '.......QqqqQ....', '........QQQ.....'],
@@ -353,6 +395,7 @@
   DT.GRIDS = {
     TOPPERS,
     PALETTE,
+    DEONGI_PAL, deongi: DEONGI,
     tuk: [TUK, tukIdle2, tukBlink, tukRun1, tukRun2, tukJump, tukFall, tukShoot, tukHurt, tukWin, tukPush1, tukPush2, tukKick, tukPunch],
     mush: [MUSH, mushB, mushS1, mushS2],
     gob: [GOB, gobB, gobS1, gobS2],

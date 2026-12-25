@@ -9,6 +9,7 @@
 
     init(data) {
       this.run = (data && data.run) || DT.newRun('tuk');
+      if (!this.run.assigned) DT.Words.assign(this.run);
       this.S = this.run.stats;
       Object.keys(DT.BASE_STATS).forEach(k => { if (this.S[k] === undefined) this.S[k] = DT.BASE_STATS[k]; });
       this.hero = this.run.hero;
@@ -212,7 +213,7 @@
           const x = c * 16 + lx, sY = this.slopeSurfaceY(ch, r, lx);
           px(x, sY, t0); px(x, sY + 1, t1); px(x, sY + 2, t1); px(x, sY + 3, (x % 3) ? t1 : t2);
           for (let y = 4; y < 8; y++) px(x, sY + y, ((x + y) % 5 === 0) ? spk : ((x * 7 + y) % 11 === 0 ? hi : body));
-          px(x, sY + 8, '#1a1c2c');
+          px(x, sY + 8, '#3a2418');
         }
       });
       tex.refresh();
@@ -684,7 +685,7 @@
     }
 
     /* ───────────── 몬스터 ───────────── */
-    /* ───────────── 진담 점프: 아래에서 올라오는 가시덩굴/독초를 피해 꼭대기로 ───────────── */
+    /* ───────────── 덩이 점프: 아래에서 올라오는 가시덩굴/독초를 피해 꼭대기로 ───────────── */
     setupClimb() {
       const c = this.climb, cam = this.cameras.main;
       cam.setBounds(0, 0, DT.W, this.mapH);
@@ -746,13 +747,13 @@
       this.syncScreenLayer();
     }
 
-    /* ── 진담 점프 문제 관문 퀴즈 ── */
+    /* ── 덩이 점프 문제 관문 퀴즈 ── */
     climbQuestion() {
       const D = DT.DATA;
       const ids = Array.from(new Set([].concat(...D.stages.filter(s => s.world === this.stage.world).map(s => s.chunks))));
       const pool = ids.map(id => D.vocabById[id]).filter(Boolean);
       const v = pool[Math.floor(Math.random() * pool.length)];
-      const others = DT.shuffle(pool.filter(x => x.id !== v.id));
+      const others = DT.shuffle(pool.filter(x => x.id !== v.id && x.meaning !== v.meaning));
       if (Math.random() < 0.5) {
         return { prompt: '‘' + v.meaning + '’ 는 중국어로?', options: DT.shuffle([v.hanzi, others[0].hanzi, others[1].hanzi]), answer: v.hanzi, v };
       }
@@ -769,8 +770,8 @@
       const pr = DT.text(this, 160, 172, q.prompt, { font: q.answer === q.v.hanzi ? 'ko' : 'zh', size: 12, color: '#ffffff', strokeThickness: 2 });
       const opts = q.options.map((o, i) => {
         const x = 62 + i * 98, y = 200;
-        const bg = this.add.rectangle(x, y, 90, 22, 0x29366f, 1).setStrokeStyle(1, 0x94b0c2);
-        const t = DT.text(this, x, y, o, { font: q.answer === q.v.hanzi ? 'zh' : 'ko', size: o.length > 5 ? 9 : 12, color: '#ffffff', stroke: null });
+        const bg = this.add.rectangle(x, y, 90, 22, 0x0b4da2, 1).setStrokeStyle(1, 0x94b0c2);
+        const t = DT.text(this, x, y, o, { font: q.answer === q.v.hanzi ? 'zh' : 'ko', size: o.length > 9 ? 7 : o.length > 5 ? 9 : 12, color: '#ffffff', stroke: null, wrap: 86 });
         return { bg, t, value: o };
       });
       const bar = this.add.rectangle(18, 222, 284, 4, 0xa7f070).setOrigin(0, 0.5);
@@ -782,7 +783,7 @@
     }
     refreshClimbQuiz() {
       const Q = this.climbQuiz;
-      Q.opts.forEach((o, i) => { o.bg.setFillStyle(i === Q.sel ? 0x3b5dc9 : 0x29366f, 1).setStrokeStyle(i === Q.sel ? 2 : 1, i === Q.sel ? 0xffcd75 : 0x94b0c2); });
+      Q.opts.forEach((o, i) => { o.bg.setFillStyle(i === Q.sel ? 0xc9362b : 0x0b4da2, 1).setStrokeStyle(i === Q.sel ? 2 : 1, i === Q.sel ? 0xffcd75 : 0x94b0c2); });
     }
     updateClimbQuiz(time) {
       const Q = this.climbQuiz, I = DT.Input;
@@ -799,6 +800,7 @@
       if (!Q || Q.answered) return;
       Q.answered = true;
       const ok = !timeout && Q.opts[Q.sel].value === Q.q.answer;
+      if (!ok) DT.Words.miss(Q.q.v);
       Q.opts.forEach(o => { if (o.value === Q.q.answer) o.bg.setFillStyle(0x38b764, 1); });
       if (ok) {
         DT.Audio.sfx('right');
@@ -2144,6 +2146,8 @@
       if (!ch) return;
       ({ x, y } = this.freeSpot(x, y));
       const f = this.frags.create(x, y, 'token');
+      const wide = Math.min(3, ch.h.length);
+      if (wide > 1) f.setTexture('token' + wide);
       f.setDepth(15);
       f.body.setSize(12, 12);
       f.body.setVelocity(Phaser.Math.Between(-40, 40), -150);
@@ -2151,7 +2155,7 @@
       f.body.setDragX(90);
       f.setCollideWorldBounds(true);
       f.isFrag = true; f.ch = ch; f.bornAt = this.time.now; f.collected = false;
-      f.label = DT.text(this, x, y, ch.h, { font: 'zh', size: 9, color: '#1a1c2c', stroke: null, depth: 16 });
+      f.label = DT.text(this, x, y, ch.h, { font: 'zh', size: wide > 1 ? 8 : 9, color: '#3a2418', stroke: null, depth: 16 });
       this.ring(x, y, 0xffcd75, 0.6);
       if (this.cleared) this.time.delayedCall(250, () => this.onCollect(this.player, f));
     }
@@ -2338,6 +2342,7 @@
         this.inventory = this.inventory.filter((_, j) => used.indexOf(j) < 0);
         this.completed.add(id);
         if (this.learned.indexOf(id) < 0) this.learned.push(id);
+        DT.Words.got(v);
         this.onChunk(v);
       });
     }
@@ -2391,16 +2396,17 @@
       this.hudCombo = DT.ptext(this, 112, 10, '', { tint: 0xef7d57, depth: 41 });
       DT.text(this, 200, 14, '조각', { font: 'ko', size: 7, color: '#94b0c2', stroke: null, ox: 1, depth: 41 });
       this.invSlots = [];
-      for (let i = 0; i < 7; i++) {
-        this.invSlots.push(DT.text(this, 208 + i * 11, 14, '', { font: 'zh', size: 8, color: '#ffcd75', strokeThickness: 2, depth: 41 }));
-      }
+      this.invSlots.push(DT.text(this, 203, 14, '', { font: 'zh', size: 7, color: '#ffcd75', strokeThickness: 2, ox: 0, depth: 41 }));
     }
 
     refreshShield() {
       if (this.shieldIcons) this.shieldIcons.forEach((im, i) => im.setVisible(i < this.shieldLeft));
     }
     refreshInventory() {
-      this.invSlots.forEach((s, i) => s.setText(this.inventory[i] ? this.inventory[i].h : ''));
+      // 짝을 기다리는 조각들 (버튼 자리를 넘지 않게 최근 것부터)
+      const out = []; let w = 0;
+      for (let i = this.inventory.length - 1; i >= 0; i--) { w += this.inventory[i].h.length * 7 + 4; if (w > 84) break; out.unshift(this.inventory[i].h); }
+      this.invSlots[0].setText(out.join(' '));
     }
 
     updateHud(time) {

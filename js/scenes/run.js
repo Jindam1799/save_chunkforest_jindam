@@ -19,10 +19,10 @@
     constructor() { super('Select'); }
     create() {
       DT.setupCamera(this);
-      this.add.image(0, 0, 'bg_forest').setOrigin(0);
-      DT.ambient(this, 'forest', 1);
-      this.add.rectangle(0, 0, DT.W, DT.H, 0xffffff, 0.25).setOrigin(0);
-      DT.text(this, 160, 18, '함께 모험할 정령을 골라 주세요!', { font: 'ko', size: 13, color: '#ffffff', strokeThickness: 4 });
+      this.add.image(0, 0, 'bg_guilin').setOrigin(0);
+      DT.ambient(this, 'guilin', 1);
+      this.add.rectangle(0, 0, DT.W, DT.H, 0xfff8e8, 0.3).setOrigin(0);
+      DT.text(this, 160, 18, '누구와 함께 갈까요?', { font: 'ko', size: 13, color: '#ffffff', strokeThickness: 4 });
       this.sel = 0;
       this.cards = DT.HEROES.map((h, i) => {
         const x = 12 + i * 102, y = 34;
@@ -38,7 +38,7 @@
         bars.forEach((b, k) => {
           const by = 122 + k * 11;
           c.add(DT.text(this, 6, by, b[0], { font: 'ko', size: 7, color: '#ffffff', stroke: null, ox: 0 }));
-          const bg = this.add.rectangle(42, by - 2, 50, 5, 0x1a1c2c, 0.6).setOrigin(0);
+          const bg = this.add.rectangle(42, by - 2, 50, 5, 0x3a2418, 0.6).setOrigin(0);
           const fg = this.add.rectangle(42, by - 2, Math.round(50 * b[1]), 5, Phaser.Display.Color.HexStringToColor(h.color).color).setOrigin(0);
           c.add([bg, fg]);
         });
@@ -55,9 +55,9 @@
       this.cards.forEach((k, i) => {
         const on = i === this.sel, g = k.g;
         g.clear();
-        g.fillStyle(0x1a1c2c, 1); g.fillRect(1, 0, 96, 182); g.fillRect(0, 1, 98, 180);
+        g.fillStyle(0x3a2418, 1); g.fillRect(1, 0, 96, 182); g.fillRect(0, 1, 98, 180);
         g.fillStyle(on ? 0xffcd75 : 0x94b0c2, 1); g.fillRect(2, 1, 94, 180); g.fillRect(1, 2, 96, 178);
-        g.fillStyle(on ? 0x3b5dc9 : 0x29366f, 0.95); g.fillRect(3, 3, 92, 176);
+        g.fillStyle(on ? 0xc9362b : 0x0b4da2, 0.95); g.fillRect(3, 3, 92, 176);
         g.fillStyle(0xffffff, 0.15); g.fillRect(3, 3, 92, 4);
         k.c.setY(on ? k.y - 3 : k.y);
         k.spr.play(DT.HEROES[i].id + (on ? '_run' : '_idle'), true);
@@ -71,6 +71,7 @@
       this.cards[this.sel].spr.play(h.id + '_win');
       this.cameras.main.flash(150, 255, 255, 255);
       const run = DT.newRun(h.id);
+      DT.Words.assign(run);
       // 게임을 시작하면 스토리 영상이 자동으로 재생 (건너뛰기 가능)
       this.time.delayedCall(500, () => this.scene.start('Intro', { next: 'Stage', data: { run } }));
     }
@@ -97,7 +98,7 @@
       const theme = next && DT.THEMES[next.theme] ? next.theme : 'forest';
       this.add.image(0, 0, 'bg_' + theme).setOrigin(0);
       DT.ambient(this, theme, 1);
-      this.add.rectangle(0, 0, DT.W, DT.H, 0x1a1c2c, 0.45).setOrigin(0);
+      this.add.rectangle(0, 0, DT.W, DT.H, 0x3a2418, 0.45).setOrigin(0);
       const t = DT.ptext(this, 160, 14, 'POWER UP!', { ox: 0.5, tint: 0xffcd75, scale: 0.5 });
       this.tweens.add({ targets: t, scale: 2.5, duration: 350, ease: 'Back.easeOut' });
       this.sub = DT.text(this, 160, 42, '', { font: 'ko', size: 10, color: '#ffffff', strokeThickness: 3 });
@@ -147,9 +148,9 @@
       this.cardObjs.forEach((k, i) => {
         const on = i === this.sel, g = k.g;
         g.clear();
-        g.fillStyle(0x1a1c2c, 1); g.fillRect(1, 0, 90, 136); g.fillRect(0, 1, 92, 134);
+        g.fillStyle(0x3a2418, 1); g.fillRect(1, 0, 90, 136); g.fillRect(0, 1, 92, 134);
         g.fillStyle(on ? 0xffcd75 : 0x94b0c2, 1); g.fillRect(2, 1, 88, 134); g.fillRect(1, 2, 90, 132);
-        g.fillStyle(on ? 0x3b5dc9 : 0x29366f, 1); g.fillRect(3, 3, 86, 130);
+        g.fillStyle(on ? 0xc9362b : 0x0b4da2, 1); g.fillRect(3, 3, 86, 130);
         g.fillStyle(0xffffff, on ? 0.2 : 0.1); g.fillRect(3, 3, 86, 46);
         k.c.setScale((on ? 1.04 : 1) * (this.cardScale || 1));
       });

@@ -24,23 +24,25 @@
     constructor() { super('Title'); }
     create() {
       DT.setupCamera(this);
-      this.add.image(0, 0, 'bg_forest').setOrigin(0);
-      for (let c = 0; c < 20; c++) this.add.image(c * 16, 224, 'groundTop_forest', c % 4).setOrigin(0);
-      DT.ambient(this, 'forest', 0);
+      this.add.image(0, 0, 'bg_guilin').setOrigin(0);
+      for (let c = 0; c < 20; c++) this.add.image(c * 16, 224, 'groundTop_guilin', c % 4).setOrigin(0);
+      DT.ambient(this, 'guilin', 0);
 
-      // 로고
-      const shadow = DT.text(this, 162, 58, '덩어리 숲', { font: 'ko', size: 38, color: '#257179', stroke: '#1a1c2c', strokeThickness: 6 });
-      const logo = DT.text(this, 160, 56, '덩어리 숲', { font: 'ko', size: 38, color: '#a7f070', stroke: '#1a1c2c', strokeThickness: 6 });
-      this.tweens.add({ targets: [logo, shadow], y: '-=3', yoyo: true, repeat: -1, duration: 900, ease: 'Sine.easeInOut' });
-      DT.text(this, 160, 88, '사라진 말의 조각', { font: 'ko', size: 14, color: '#ffcd75', strokeThickness: 3 });
-
-      // 말의 나무: 로고 아래에 조용히 서서 반짝이는 열매를 떨어뜨림
-      const tree = this.add.image(160, 225, 'tree').setOrigin(0.5, 1).setScale(0.72).setAlpha(0.95);
-      this.tweens.add({ targets: tree, scaleX: 0.73, yoyo: true, repeat: -1, duration: 2400, ease: 'Sine.easeInOut' });
-      this.add.particles(0, 0, 'glow', {
-        x: { min: 115, max: 205 }, y: { min: 120, max: 160 }, lifespan: 2600, frequency: 260,
-        speedY: { min: 6, max: 18 }, speedX: { min: -6, max: 6 }, alpha: { start: 1, end: 0 }, scale: { start: 1, end: 0.4 }
+      // 붉은 등불 줄 + 로고
+      [16, 38, 282, 304].forEach((x, i) => {
+        const l = this.add.image(x, i % 3 ? 66 : 70, 'lantern_deco').setOrigin(0.5, 0).setScale(i % 3 ? 1 : 1.25);
+        this.tweens.add({ targets: l, angle: { from: -5, to: 5 }, yoyo: true, repeat: -1, duration: 1300 + i * 170, ease: 'Sine.easeInOut' });
       });
+      const logo = DT.text(this, 160, 40, '덩이의 숲 구하기', { font: 'ko', size: 30, color: '#fff8e8', stroke: '#c9362b', strokeThickness: 8 });
+      logo.setShadow(0, 3 * DT.Z / 2, '#3a2418', 0, true, false);
+      this.tweens.add({ targets: logo, y: '-=2', yoyo: true, repeat: -1, duration: 900, ease: 'Sine.easeInOut' });
+      DT.text(this, 160, 66, '사라진 말의 조각', { font: 'ko', size: 13, color: '#ffcd75', strokeThickness: 4 });
+
+      // 등불 풍선을 타고 내려오는 덩이
+      const dg = this.add.image(160, 122, 'dg_balloon0').setScale(1.6);
+      this.tweens.add({ targets: dg, y: 116, yoyo: true, repeat: -1, duration: 1500, ease: 'Sine.easeInOut' });
+      this.tweens.add({ targets: dg, x: { from: 150, to: 170 }, yoyo: true, repeat: -1, duration: 3700, ease: 'Sine.easeInOut' });
+      this.time.addEvent({ delay: 520, loop: true, callback: () => { this.dgF = !this.dgF; dg.setTexture('dg_balloon' + (this.dgF ? 1 : 0)); } });
       [['mush', 40], ['frog', 84], ['snail', 236], ['bird', 270]].forEach((m, i) => {
         const s = this.add.sprite(m[1], 216, m[0], 0).play(m[0] + '_walk');
         this.tweens.add({ targets: s, x: m[1] + 26, yoyo: true, repeat: -1, duration: 1800 + i * 300, onYoyo: () => s.setFlipX(true), onRepeat: () => s.setFlipX(false) });
@@ -57,11 +59,11 @@
       this.cursor = this.add.image(0, 182, 'cursor').setOrigin(1, 0.5);
       this.tweens.add({ targets: this.cursor, alpha: 0.3, yoyo: true, repeat: -1, duration: 300 });
       this.refreshMenu();
-      DT.text(this, 160, 198, '← →  이동     SPACE  점프     Z  씨앗탄', { font: 'ko', size: 8, color: '#ffffff', stroke: '#1a1c2c', strokeThickness: 2 });
-      DT.text(this, 160, 211, this.isTouch() ? '◀▶ 메뉴 고르기 · 공격 버튼 결정' : '←→ 메뉴 고르기 · Z 결정', { font: 'ko', size: 8, color: '#ffcd75', stroke: '#1a1c2c', strokeThickness: 2 });
+      DT.text(this, 160, 198, '← →  이동     SPACE  점프     Z  씨앗탄', { font: 'ko', size: 8, color: '#ffffff', stroke: '#3a2418', strokeThickness: 2 });
+      DT.text(this, 160, 211, this.isTouch() ? '◀▶ 메뉴 고르기 · 공격 버튼 결정' : '←→ 메뉴 고르기 · Z 결정', { font: 'ko', size: 8, color: '#ffcd75', stroke: '#3a2418', strokeThickness: 2 });
       DT.ptext(this, 4, 3, 'HI ' + DT.pad(DT.getHi(), 7), { tint: 0xffcd75 });
       DT.ptext(this, 4, 12, 'V' + DT.VERSION, { tint: 0x566c86 });
-      DT.text(this, 160, 231, DT.COPYRIGHT, { font: 'ko', size: 7, color: '#ffffff', stroke: '#1a1c2c', strokeThickness: 2 });
+      DT.text(this, 160, 231, DT.COPYRIGHT, { font: 'ko', size: 7, color: '#ffffff', stroke: '#3a2418', strokeThickness: 2 });
 
       this.starting = false;
       DT.Audio.music(true, 'title');
@@ -88,7 +90,7 @@
       this.cameras.main.flash(150, 255, 255, 255);
       this.time.delayedCall(350, () => {
         if (story) this.scene.start('Intro', { next: 'Title' });
-        else this.scene.start('Select');
+        else this.scene.start('Level');
       });
     }
     update() {
@@ -157,17 +159,17 @@
       DT.panel(this, 30, 16, 260, 208, { border: DT.C.yellow, fill: DT.C.ink, alpha: 0.95 });
       const t = DT.ptext(this, 160, 28, 'ALL CLEAR!', { ox: 0.5, tint: 0xffcd75, scale: 0.5 });
       this.tweens.add({ targets: t, scale: 2.5, duration: 400, ease: 'Back.easeOut' });
-      DT.text(this, 160, 52, '프로토타입을 모두 클리어했어요!', { font: 'ko', size: 10, color: '#a7f070', stroke: null });
+      DT.text(this, 160, 52, '등불왕이 숲의 등불이 되어 모두의 말을 밝혀 줘요!', { font: 'ko', size: 10, color: '#a7f070', stroke: null });
       DT.ptext(this, 160, 64, 'SCORE ' + DT.pad(this.d.score || 0, 7) + '   MAX COMBO ' + (this.d.maxCombo || 0), { ox: 0.5, tint: 0xf4f4f4 });
-      DT.text(this, 160, 82, '이번에 모은 덩어리', { font: 'ko', size: 9, color: '#73eff7', stroke: null });
+      DT.text(this, 160, 82, '이번에 되찾은 짝꿍어휘', { font: 'ko', size: 9, color: '#73eff7', stroke: null });
       const learned = (this.d.learned || []).map(id => DT.DATA.vocabById[id]).filter(Boolean);
       if (!learned.length) DT.text(this, 160, 110, '(아직 없음 — 조각을 모아 보세요!)', { font: 'ko', size: 9, color: '#94b0c2', stroke: null });
-      learned.slice(0, 15).forEach((v, i) => {
+      learned.slice(-15).forEach((v, i) => {
         const col = i % 3, row = Math.floor(i / 3);
-        const x = 40 + col * 82, y = 98 + row * 20;
-        DT.text(this, x, y, v.hanzi, { font: 'zh', size: 11, color: '#ffcd75', ox: 0 });
-        DT.text(this, x + 26, y - 3, v.pinyin, { font: 'py', size: 6, color: '#f4f4f4', stroke: null, ox: 0 });
-        DT.text(this, x + 26, y + 4, v.meaning, { font: 'ko', size: 6, color: '#94b0c2', stroke: null, ox: 0 });
+        const x = 37 + col * 84, y = 98 + row * 20;
+        DT.text(this, x, y, v.hanzi, { font: 'zh', size: v.hanzi.length > 3 ? 7 : 9, color: '#ffcd75', ox: 0 });
+        DT.text(this, x + 36, y - 3, v.pinyin, { font: 'py', size: 5, color: '#f4f4f4', stroke: null, ox: 0 });
+        DT.text(this, x + 36, y + 4, v.meaning.length > 9 ? v.meaning.slice(0, 8) + '…' : v.meaning, { font: 'ko', size: 5, color: '#94b0c2', stroke: null, ox: 0 });
       });
       const s = DT.text(this, 160, 208, '공격(Z) 버튼: 처음부터', { font: 'ko', size: 10, color: '#f4f4f4' });
       this.tweens.add({ targets: s, alpha: 0.2, yoyo: true, repeat: -1, duration: 450 });

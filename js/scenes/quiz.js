@@ -50,7 +50,7 @@
         const x = 40 + col * 124, y = 124 + row * 34;
         const c = this.add.container(x, y);
         const g = this.add.graphics();
-        const label = DT.text(this, 58, 15, value, { font: 'zh', size: value.length > 1 ? 15 : 17, color: '#f4f4f4', strokeThickness: 2 });
+        const label = DT.text(this, 58, 15, value, { font: 'zh', size: value.length > 4 ? 13 : 15, color: '#f4f4f4', strokeThickness: 2 });
         const num = DT.ptext(this, 5, 4, String(i + 1), { tint: 0x94b0c2 });
         const mark = DT.ptext(this, 104, 4, '', { ox: 1, tint: 0xb13e53 });
         c.add([g, label, num, mark]);
@@ -72,7 +72,7 @@
     drawBox(o, state) {
       const g = o.g; g.clear();
       const colors = {
-        idle: [DT.C.slate, DT.C.dark], sel: [DT.C.yellow, 0x3b5dc9],
+        idle: [DT.C.slate, DT.C.dark], sel: [DT.C.yellow, 0xc9362b],
         off: [DT.C.dark, 0x262b44], ok: [DT.C.lime, DT.C.green]
       }[state];
       g.fillStyle(DT.C.ink, 1); g.fillRect(1, 0, 114, 30); g.fillRect(0, 1, 116, 28);
@@ -134,7 +134,10 @@
       const bonus = [1000, 500, 300][Math.min(this.attempts, 2)];
       DT.Audio.sfx('right');
       const r = this.q.reveal;
-      if (r) this.time.delayedCall(300, () => DT.Audio.speak(r.hanzi));
+      if (r && this.attempts === 0) DT.Words.right(r);
+      // 진담 공용 '따라 말하기' (소리를 끄거나 설정에서 없음을 고르면 소리만)
+      const follow = r && window.JindamVoice && JindamVoice.follow && DT.Audio.voiceOn && !DT.Audio.muted;
+      if (r && !follow) this.time.delayedCall(300, () => DT.Audio.speak(r.hanzi));
       this.hint.setText('');
       const box = DT.panel(this, 60, 150, 200, 66, { border: DT.C.lime, fill: DT.C.ink });
       const t0 = DT.ptext(this, 160, 156, 'GREAT! +' + bonus, { ox: 0.5, tint: 0xa7f070, scale: 0.5 });
@@ -149,16 +152,19 @@
       });
       fx.explode(24, o.x + 58, o.y + 15);
       fx.setDepth(10);
-      this.time.delayedCall(2300, () => {
+      const go = () => {
         const game = this.scene.get('Game');
         const next = game.nextStageData(bonus, this.attempts === 0);
         this.scene.stop('Game');
         this.scene.start(next.key, next.data);
-      });
+      };
+      if (follow) this.time.delayedCall(1000, () => JindamVoice.follow({ zh: r.hanzi, py: r.pinyin, ko: r.meaning }).then(go, go));
+      else this.time.delayedCall(2300, go);
     }
 
     wrong(o) {
       this.attempts++;
+      if (this.q.reveal) DT.Words.miss(this.q.reveal);
       o.disabled = true;
       o.mark.setText('X');
       DT.Audio.sfx('wrong');

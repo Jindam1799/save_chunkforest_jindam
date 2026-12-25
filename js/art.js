@@ -184,7 +184,7 @@
     rect(ctx, ox, 3, 16, 4, body);
     for (let i = 0; i < 6; i++) px(ctx, ox + Math.floor(rng() * 16), 3 + Math.floor(rng() * 4), spk);
     for (let i = 0; i < 3; i++) px(ctx, ox + Math.floor(rng() * 16), 4 + Math.floor(rng() * 3), hi);
-    rect(ctx, ox, 7, 16, 1, T.fluffy ? '#9fc4e4' : '#1a1c2c');
+    rect(ctx, ox, 7, 16, 1, T.fluffy ? '#9fc4e4' : '#3a2418');
     rect(ctx, ox, 0, 16, 3, t1); rect(ctx, ox, 0, 16, 1, t0);
     for (let x = 0; x < 16; x++) {
       if (rng() < 0.55) px(ctx, ox + x, 3, t1);
@@ -202,8 +202,8 @@
     if (T.fluffy) {
       for (let x = 0; x < 16; x += 4) px(ctx, ox + x + 1, 7, '#dbeeff');
     }
-    if (cap === 'l' || cap === 'lr') { ctx.clearRect(ox, 0, 1, 1); ctx.clearRect(ox, 7, 1, 1); rect(ctx, ox, 1, 1, 6, T.fluffy ? '#9fc4e4' : '#1a1c2c'); }
-    if (cap === 'r' || cap === 'lr') { ctx.clearRect(ox + 15, 0, 1, 1); ctx.clearRect(ox + 15, 7, 1, 1); rect(ctx, ox + 15, 1, 1, 6, T.fluffy ? '#9fc4e4' : '#1a1c2c'); }
+    if (cap === 'l' || cap === 'lr') { ctx.clearRect(ox, 0, 1, 1); ctx.clearRect(ox, 7, 1, 1); rect(ctx, ox, 1, 1, 6, T.fluffy ? '#9fc4e4' : '#3a2418'); }
+    if (cap === 'r' || cap === 'lr') { ctx.clearRect(ox + 15, 0, 1, 1); ctx.clearRect(ox + 15, 7, 1, 1); rect(ctx, ox + 15, 1, 1, 6, T.fluffy ? '#9fc4e4' : '#3a2418'); }
   }
 
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -237,7 +237,7 @@
     disc(ctx, x, y, 22, 'rgba(255,240,150,0.25)');
     disc(ctx, x, y, 17, 'rgba(255,230,120,0.35)');
     disc(ctx, x, y, 13, '#ffd94a'); disc(ctx, x - 3, y - 3, 8, '#fff1a0');
-    px(ctx, x - 5, y + 1, '#1a1c2c'); px(ctx, x + 4, y + 1, '#1a1c2c');
+    px(ctx, x - 5, y + 1, '#3a2418'); px(ctx, x + 4, y + 1, '#3a2418');
     rect(ctx, x - 2, y + 5, 5, 1, '#e8873a'); px(ctx, x - 3, y + 4, '#e8873a'); px(ctx, x + 3, y + 4, '#e8873a');
     px(ctx, x - 8, y + 4, '#ff9ea8'); px(ctx, x + 7, y + 4, '#ff9ea8');
   }
@@ -303,7 +303,7 @@
       for (let x = -10; x < W + 30; x += 30) { const h = 10 + rng() * 10; rect(ctx, x, 186, 14, h * 0.6, 'rgba(95,168,137,0.35)'); }
       // 뗏목과 어부
       rect(ctx, 200, 200, 40, 3, '#c9a05a'); for (let x = 200; x < 240; x += 5) px(ctx, x, 201, '#8a6a3a');
-      rect(ctx, 218, 188, 3, 12, '#1a1c2c'); ellipse(ctx, 219, 187, 6, 2, '#e8c47a'); rect(ctx, 214, 194, 1, 1, '#1a1c2c');
+      rect(ctx, 218, 188, 3, 12, '#3a2418'); ellipse(ctx, 219, 187, 6, 2, '#e8c47a'); rect(ctx, 214, 194, 1, 1, '#3a2418');
       for (let i = 0; i < 22; i++) px(ctx, 222 + i, 192 - i * 0.6, '#5e3a1e');
       [[60, 60], [80, 52], [100, 64]].forEach(b => { px(ctx, b[0], b[1], '#333c57'); px(ctx, b[0] - 1, b[1] - 1, '#333c57'); px(ctx, b[0] + 1, b[1] - 1, '#333c57'); });
     } else if (name === 'zhangjiajie') {
@@ -425,7 +425,7 @@
       Array.from(FONT_CHARS).forEach((ch, idx) => {
         const gx = (idx % PER_ROW) * CELL_W, gy = Math.floor(idx / PER_ROW) * CELL_H;
         const g = GLYPHS[ch].split(' ');
-        for (const pass of [['#1a1c2c', 1], ['#ffffff', 0]]) {
+        for (const pass of [['#3a2418', 1], ['#ffffff', 0]]) {
           ctx.fillStyle = pass[0];
           for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) if (g[y][x] === '1') ctx.fillRect(gx + x + pass[1], gy + y + pass[1], 1, 1);
         }
@@ -444,7 +444,18 @@
     build(scene) {
       const g = G(), P = g.PALETTE;
       // 주인공 3명
-      addSheet(scene, 'hero_tuk', g.tuk, P);
+      addSheet(scene, 'hero_tuk', g.deongi, g.DEONGI_PAL);   // 덩이 (저장된 기록이 이어지도록 id는 tuk 그대로)
+      // 큰 도트 덩이 · 등불 풍선 (진담 게임 공용 js/deongi-px.js)
+      [0, 1].forEach(f => {
+        [['dg_stand', DeongiPX.stand(f)], ['dg_balloon', DeongiPX.balloon(f)]].forEach(([k, c]) => { if (!scene.textures.exists(k + f)) scene.textures.addCanvas(k + f, c); });
+      });
+      // 매달린 붉은 등불
+      addSingle(scene, 'lantern_deco', 13, 24, (ctx) => {
+        rect(ctx, 6, 0, 1, 5, '#5a3425'); rect(ctx, 4, 4, 5, 2, '#f2c14e');
+        [7, 11, 13, 13, 13, 13, 11, 7].forEach((w, i) => { rect(ctx, 6.5 - w / 2, 6 + i, w, 1, '#3a2418'); rect(ctx, 7.5 - w / 2, 6 + i, w - 2, 1, '#dc5a4c'); });
+        rect(ctx, 4, 7, 1, 6, '#b23f36'); rect(ctx, 8, 7, 1, 6, '#b23f36'); rect(ctx, 2, 8, 1, 3, '#f08a7a');
+        rect(ctx, 4, 14, 5, 2, '#f2c14e'); [4, 6, 8].forEach(x => rect(ctx, x, 16, 1, x === 6 ? 7 : 5, '#dc5a4c'));
+      });
       addSheet(scene, 'hero_pong', heroFrames(g.tuk, { G: 'Q', g: 'q', D: 'N' }, g.TOPPERS.pong), P);
       addSheet(scene, 'hero_doto', heroFrames(g.tuk, { G: 'A', g: 'a', D: 'B' }, g.TOPPERS.doto), P);
       addSheet(scene, 'seed_tuk', g.seed, P);
@@ -459,18 +470,18 @@
       });
       // 금화 (보물상자 보상)
       addSingle(scene, 'coin', 12, 12, (ctx) => {
-        disc(ctx, 6, 6, 5, '#1a1c2c'); disc(ctx, 6, 6, 4, '#ffcd75'); disc(ctx, 6, 6, 2, '#ef7d57');
+        disc(ctx, 6, 6, 5, '#3a2418'); disc(ctx, 6, 6, 4, '#ffcd75'); disc(ctx, 6, 6, 2, '#ef7d57');
         rect(ctx, 5, 4, 2, 5, '#ffcd75'); px(ctx, 4, 3, '#ffffff'); px(ctx, 3, 4, '#ffffff');
       });
       // 보물상자 (0: 닫힘, 1: 열림)
       addFrames(scene, 'chest', 18, 16, 2, (ctx, ox, f) => {
-        rect(ctx, ox + 1, 6, 16, 10, '#1a1c2c'); rect(ctx, ox + 2, 7, 14, 8, '#8a4b2a'); rect(ctx, ox + 2, 7, 14, 1, '#c27c4a');
+        rect(ctx, ox + 1, 6, 16, 10, '#3a2418'); rect(ctx, ox + 2, 7, 14, 8, '#8a4b2a'); rect(ctx, ox + 2, 7, 14, 1, '#c27c4a');
         rect(ctx, ox + 2, 11, 14, 1, '#ffcd75'); rect(ctx, ox + 5, 7, 1, 8, '#ffcd75'); rect(ctx, ox + 12, 7, 1, 8, '#ffcd75');
         if (!f) {
-          rect(ctx, ox + 1, 1, 16, 6, '#1a1c2c'); rect(ctx, ox + 2, 2, 14, 4, '#c27c4a'); rect(ctx, ox + 2, 2, 14, 1, '#f2c38a');
-          rect(ctx, ox + 8, 5, 2, 4, '#ffcd75'); px(ctx, ox + 8, 6, '#1a1c2c');
+          rect(ctx, ox + 1, 1, 16, 6, '#3a2418'); rect(ctx, ox + 2, 2, 14, 4, '#c27c4a'); rect(ctx, ox + 2, 2, 14, 1, '#f2c38a');
+          rect(ctx, ox + 8, 5, 2, 4, '#ffcd75'); px(ctx, ox + 8, 6, '#3a2418');
         } else {
-          rect(ctx, ox + 2, 7, 14, 2, '#1a1c2c'); rect(ctx, ox + 1, 0, 16, 3, '#1a1c2c'); rect(ctx, ox + 2, 1, 14, 1, '#c27c4a');
+          rect(ctx, ox + 2, 7, 14, 2, '#3a2418'); rect(ctx, ox + 1, 0, 16, 3, '#3a2418'); rect(ctx, ox + 2, 1, 14, 1, '#c27c4a');
           px(ctx, ox + 6, 6, '#ffcd75'); px(ctx, ox + 10, 5, '#f4f4f4'); px(ctx, ox + 12, 6, '#ffcd75');
         }
       });
@@ -479,7 +490,7 @@
 
       // 화면 위 버튼 판 (14x14, 게임 HUD 색과 맞춤)
       const plate = (ctx) => {
-        rect(ctx, 1, 0, 12, 14, '#1a1c2c'); rect(ctx, 0, 1, 14, 12, '#1a1c2c');
+        rect(ctx, 1, 0, 12, 14, '#3a2418'); rect(ctx, 0, 1, 14, 12, '#3a2418');
         rect(ctx, 2, 1, 10, 12, '#ffcd75'); rect(ctx, 1, 2, 12, 10, '#ffcd75');
         rect(ctx, 2, 2, 10, 10, '#29366f'); rect(ctx, 2, 2, 10, 2, '#3b5dc9');
       };
@@ -516,8 +527,8 @@
       addSingle(scene, 'maple', 5, 5, (ctx) => { rect(ctx, 2, 0, 1, 5, '#e8673a'); rect(ctx, 0, 2, 5, 1, '#e8673a'); rect(ctx, 1, 1, 3, 3, '#f2a65a'); px(ctx, 2, 2, '#ffd27a'); });
       addSingle(scene, 'cloudpuff', 9, 5, (ctx) => { disc(ctx, 3, 3, 2, '#ffffff'); disc(ctx, 6, 2, 2, '#ffffff'); rect(ctx, 1, 3, 7, 2, '#ffffff'); });
       addSingle(scene, 'crown', 14, 8, (ctx) => {
-        rect(ctx, 0, 2, 14, 6, '#1a1c2c'); rect(ctx, 1, 4, 12, 3, '#ffcd75');
-        [[1, 1], [6, 0], [11, 1]].forEach(p => { rect(ctx, p[0], p[1], 2, 4, '#1a1c2c'); rect(ctx, p[0] + 0.5, p[1] + 1, 1, 3, '#ffcd75'); });
+        rect(ctx, 0, 2, 14, 6, '#3a2418'); rect(ctx, 1, 4, 12, 3, '#ffcd75');
+        [[1, 1], [6, 0], [11, 1]].forEach(p => { rect(ctx, p[0], p[1], 2, 4, '#3a2418'); rect(ctx, p[0] + 0.5, p[1] + 1, 1, 3, '#ffcd75'); });
         px(ctx, 4, 5, '#f4566a'); px(ctx, 7, 5, '#41a6f6'); px(ctx, 10, 5, '#7bd389'); rect(ctx, 1, 4, 12, 1, '#fff2c4');
       });
       addSingle(scene, 'sprinkle', 1, 3, (ctx) => rect(ctx, 0, 0, 1, 3, '#ffffff'));
@@ -527,13 +538,21 @@
       });
       addSingle(scene, 'flake', 5, 5, (ctx) => { rect(ctx, 2, 0, 1, 5, '#ffffff'); rect(ctx, 0, 2, 5, 1, '#ffffff'); px(ctx, 1, 1, '#e8f4ff'); px(ctx, 3, 3, '#e8f4ff'); px(ctx, 3, 1, '#e8f4ff'); px(ctx, 1, 3, '#e8f4ff'); });
       addSingle(scene, 'token', 14, 14, (ctx) => {
-        rect(ctx, 1, 0, 12, 14, '#1a1c2c'); rect(ctx, 0, 1, 14, 12, '#1a1c2c');
+        rect(ctx, 1, 0, 12, 14, '#3a2418'); rect(ctx, 0, 1, 14, 12, '#3a2418');
         rect(ctx, 2, 1, 10, 12, '#ffcd75'); rect(ctx, 1, 2, 12, 10, '#ffcd75');
         rect(ctx, 2, 2, 10, 9, '#fff2cf'); rect(ctx, 2, 2, 4, 1, '#ffffff');
         rect(ctx, 10, 0, 3, 2, '#38b764'); px(ctx, 11, 0, '#a7f070');
       });
+      // 두세 글자 조각 (HSK 3.0 단어 조각은 글자 수가 달라서 옆으로 넓은 판)
+      [2, 3].forEach(n => addSingle(scene, 'token' + n, 6 + n * 9, 14, (ctx) => {
+        const w = 6 + n * 9;
+        rect(ctx, 1, 0, w - 2, 14, '#3a2418'); rect(ctx, 0, 1, w, 12, '#3a2418');
+        rect(ctx, 2, 1, w - 4, 12, '#ffcd75'); rect(ctx, 1, 2, w - 2, 10, '#ffcd75');
+        rect(ctx, 2, 2, w - 4, 9, '#fff2cf'); rect(ctx, 2, 2, 4, 1, '#ffffff');
+        rect(ctx, w - 4, 0, 3, 2, '#38b764'); px(ctx, w - 3, 0, '#a7f070');
+      }));
       addSingle(scene, 'chunkTok', 30, 16, (ctx) => {
-        rect(ctx, 1, 0, 28, 16, '#1a1c2c'); rect(ctx, 0, 1, 30, 14, '#1a1c2c');
+        rect(ctx, 1, 0, 28, 16, '#3a2418'); rect(ctx, 0, 1, 30, 14, '#3a2418');
         rect(ctx, 2, 1, 26, 14, '#a7f070'); rect(ctx, 1, 2, 28, 12, '#a7f070');
         rect(ctx, 2, 2, 26, 11, '#eaffd4'); rect(ctx, 3, 2, 8, 1, '#ffffff');
       });
@@ -562,7 +581,7 @@
         // 진담 점프용: 무너지는 발판(금 간 발판) · 움직이는 발판(3칸)
         addSingle(scene, 'crumble_' + name, 16, 8, (ctx) => {
           drawPlatform(ctx, 0, rng, 'lr', T);
-          [[4, 2], [5, 3], [6, 4], [6, 5], [11, 1], [10, 2], [10, 3], [11, 4]].forEach(p => px(ctx, p[0], p[1], '#1a1c2c'));
+          [[4, 2], [5, 3], [6, 4], [6, 5], [11, 1], [10, 2], [10, 3], [11, 4]].forEach(p => px(ctx, p[0], p[1], '#3a2418'));
           rect(ctx, 0, 7, 16, 1, '#b13e53');
         });
         addSingle(scene, 'mplat_' + name, 48, 8, (ctx) => {
@@ -592,11 +611,11 @@
       ['a', 'b'].forEach(v => addSingle(scene, 'spikes_' + v, 16, 8, (ctx) => {
         const body = v === 'a' ? '#94b0c2' : '#c46ad8', hi = v === 'a' ? '#f4f4f4' : '#f0c0ff';
         for (let k = 0; k < 4; k++) { const x0 = k * 4; for (let y = 0; y < 7; y++) { const w = Math.floor((y + 1) / 2); rect(ctx, x0 + 2 - w, y + 1, w * 2, 1, body); } px(ctx, x0 + 1, 2, hi); }
-        rect(ctx, 0, 7, 16, 1, '#1a1c2c');
+        rect(ctx, 0, 7, 16, 1, '#3a2418');
       }));
       addSingle(scene, 'goalflag', 18, 30, (ctx) => {
-        rect(ctx, 1, 0, 2, 30, '#1a1c2c'); rect(ctx, 1, 0, 1, 30, '#94b0c2');
-        rect(ctx, 3, 1, 14, 10, '#1a1c2c'); rect(ctx, 3, 2, 13, 8, '#f4566a'); rect(ctx, 3, 2, 13, 2, '#ff8c9a');
+        rect(ctx, 1, 0, 2, 30, '#3a2418'); rect(ctx, 1, 0, 1, 30, '#94b0c2');
+        rect(ctx, 3, 1, 14, 10, '#3a2418'); rect(ctx, 3, 2, 13, 8, '#f4566a'); rect(ctx, 3, 2, 13, 2, '#ff8c9a');
         rect(ctx, 7, 4, 5, 4, '#ffcd75'); px(ctx, 9, 5, '#f4566a');
         disc(ctx, 2, 0, 1, '#ffcd75');
       });

@@ -8,8 +8,8 @@
   const HOF_KEY = 'dentree_hof';
   const RIVALS = [ // 처음부터 들어 있는 라이벌 기록
     ['PANDA', 'pong', 58000, '3-J'], ['LONG', 'doto', 46500, '3-4'], ['NIHAO', 'tuk', 39200, '2-8'],
-    ['JINDM', 'tuk', 31800, '2-6'], ['XIONG', 'doto', 24600, '2-3'], ['MAOMI', 'pong', 18900, '1-8'],
-    ['HOUZI', 'tuk', 14200, '1-6'], ['XIAO', 'pong', 10500, '1-J'], ['TUKI', 'tuk', 7300, '1-3'], ['ABC', 'doto', 4200, '1-2']
+    ['DEONG', 'tuk', 31800, '2-6'], ['XIONG', 'doto', 24600, '2-3'], ['MAOMI', 'pong', 18900, '1-8'],
+    ['HOUZI', 'tuk', 14200, '1-6'], ['XIAO', 'pong', 10500, '1-J'], ['MUNGI', 'tuk', 7300, '1-3'], ['ABC', 'doto', 4200, '1-2']
   ].map(r => ({ name: r[0], hero: r[1], score: r[2], stage: r[3] }));
 
   DT.HOF = {
@@ -55,6 +55,7 @@
         { label: '배경 음악', type: 'vol', get: () => A.bgmVol, set: (v) => { A.setBgmVol(v); } },
         { label: '효과음', type: 'vol', get: () => A.sfxVol, set: (v) => { A.setSfxVol(v); A.sfx('collect'); } },
         { label: '중국어 발음 듣기', type: 'bool', get: () => A.voiceOn, set: (v) => { A.setVoice(v); if (v) A.speak('你好'); } },
+        { label: '목소리 · 따라 말하기', type: 'voice' },
         { label: '화면 흔들림', type: 'bool', get: () => DT.store.get('dentree_shake', '1') === '1', set: (v) => DT.store.set('dentree_shake', v ? '1' : '0') },
         { label: '스테이지 이야기', type: 'bool', get: () => DT.store.get('dentree_stagestory', '1') === '1', set: (v) => DT.store.set('dentree_stagestory', v ? '1' : '0') },
         { label: '게임 끝내기 (로비로)', type: 'lobby' },
@@ -62,12 +63,12 @@
       ];
       this.sel = 0;
       this.rows = this.items.map((it, i) => {
-        const y = 60 + i * 20;
-        const bg = this.add.rectangle(56, y - 9, 208, 19, 0xffffff, 0).setOrigin(0);
+        const y = 58 + i * 18;
+        const bg = this.add.rectangle(56, y - 9, 208, 17, 0xffffff, 0).setOrigin(0);
         const lab = DT.text(this, 64, y, it.label, { font: 'ko', size: 10, color: '#ffffff', stroke: null, ox: 0 });
         const val = DT.text(this, 256, y, '', { font: 'ko', size: 10, color: '#ffcd75', stroke: null, ox: 1 });
         const bar = this.add.graphics();
-        const z = this.add.zone(160, y, 208, 20).setInteractive({ useHandCursor: true });
+        const z = this.add.zone(160, y, 208, 18).setInteractive({ useHandCursor: true });
         z.on('pointerdown', (p) => {
           this.sel = i;
           if (it.type === 'vol') { it.set(DT.clamp(Math.round(((p.worldX - 170) / 86) * 10) / 10, 0, 1)); }
@@ -99,6 +100,7 @@
       const it = this.items[this.sel];
       if (it.type === 'bool') { it.set(!it.get()); DT.Audio.sfx('select'); }
       else if (it.type === 'close') this.close();
+      else if (it.type === 'voice') { if (window.JindamVoice && JindamVoice.open) JindamVoice.open(); else DT.Audio.speak('你好'); }
       else if (it.type === 'lobby') {
         if (this.under.indexOf('Title') >= 0) return;
         if (!this.confirmLobby) { this.confirmLobby = true; DT.Audio.sfx('warn'); return; }
@@ -202,7 +204,7 @@
     commit() {
       if (this.done) return;
       this.done = true;
-      const entry = { name: this.name() || 'TUKI', hero: this.d.hero, score: this.d.score, stage: this.d.stage };
+      const entry = { name: this.name() || 'DEONG', hero: this.d.hero, score: this.d.score, stage: this.d.stage };
       const rank = DT.HOF.add(entry);
       DT.Audio.sfx('levelup');
       this.time.delayedCall(400, () => this.scene.start('Hall', { highlight: rank, next: this.d.next || 'Title' }));
@@ -233,7 +235,7 @@
   const MON_INFO = {
     mush: ['머리에 ?를 띄우며 발판 위를 왔다 갔다 해요. 가끔 깡충 뛰어요.', '구이린'],
     gob: ['먹물로 만들어진 장난꾸러기. 이쪽으로 폴짝폴짝 뛰어와요.', '구이린 · 장자제'],
-    thief: ['떨어진 한자 조각을 훔쳐 가요! 빨리 주워야 해요.', '주자이거우 · 황산'],
+    thief: ['떨어진 말의 조각을 훔쳐 가요! 빨리 주워야 해요.', '주자이거우 · 황산'],
     bird: ['물결처럼 오르락내리락 날아다녀요. 맞히기 어렵지만 약해요.', '모든 곳'],
     frog: ['한참 웅크렸다가 크게 점프해요. 착지할 곳을 조심!', '장자제 · 주자이거우'],
     snail: ['아주 느리지만 껍데기가 단단해서 여러 번 맞혀야 해요.', '모든 곳'],
@@ -277,15 +279,15 @@
       // 탭: 캐릭터 / 몬스터 (점프 버튼 또는 탭을 눌러 전환)
       [['hero', '캐릭터', 120], ['mon', '몬스터', 200]].forEach(([k, label, x]) => {
         const on = this.tab === k;
-        L(this.add.rectangle(x, 30, 64, 14, on ? 0xffcd75 : 0x1a1c2c, on ? 1 : 0.7));
-        L(DT.text(this, x, 30, label, { font: 'ko', size: 9, color: on ? '#1a1c2c' : '#ffffff', stroke: null }));
+        L(this.add.rectangle(x, 30, 64, 14, on ? 0xffcd75 : 0x3a2418, on ? 1 : 0.7));
+        L(DT.text(this, x, 30, label, { font: 'ko', size: 9, color: on ? '#3a2418' : '#ffffff', stroke: null }));
         L(this.add.zone(x, 30, 64, 14).setInteractive({ useHandCursor: true }).on('pointerdown', () => { if (this.tab !== k) { this.tab = k; this.sel = 0; DT.Audio.sfx('collect'); this.build(); } }));
       });
       // 썸네일 줄
       const n = list.length, w = this.tab === 'hero' ? 40 : 22, x0 = 160 - (n * w) / 2 + w / 2;
       list.forEach((e, i) => {
         const x = x0 + i * w, y = 52, on = i === this.sel;
-        L(this.add.rectangle(x, y, w - 3, 22, on ? 0xffcd75 : 0x1a1c2c, on ? 0.9 : 0.7));
+        L(this.add.rectangle(x, y, w - 3, 22, on ? 0xffcd75 : 0x3a2418, on ? 0.9 : 0.7));
         const key = e.type === 'hero' ? 'hero_' + e.h.id : e.type === 'mon' ? e.k : e.b.kind;
         const sp = L(this.add.sprite(x, y, key, 0).setScale(e.type === 'hero' ? 1.2 : 1));
         if (e.type === 'boss') { sp.setTint(e.b.tint); L(this.add.image(x, y - 9, 'crown').setScale(0.6)); }

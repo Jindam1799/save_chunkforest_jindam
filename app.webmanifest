@@ -1,0 +1,14 @@
+{
+  "name": "덩이의 숲 구하기 · 진담중국어",
+  "short_name": "덩이의 숲",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#3a1a14",
+  "theme_color": "#3a1a14",
+  "icons": [
+    { "src": "icons/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/app-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
